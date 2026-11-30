@@ -140,6 +140,7 @@ window.__ModuleLoader__.load({
         'st.updated': '{t} 更新', 'st.failed': '{n} 个源失败', 'st.gaps': '{n} 处缺口', 'st.stale': '超过一天未更新',
         'rd.outlets': '{w}等 {n} 家', 'rd.developing': '进展', 'rd.more': '更多：各方说法、影响与来源', 'rd.less': '收起', 'rd.reportHint': '点出有误的那一句，它会立即撤下，下次重写时避开。',
         'rd.asof': '截至 {t}', 'rd.pack': '内容范围', 'rd.allPacks': '全部内容', 'rd.dek': '过去 {h} 小时 · {n} 件事 · 来自 {o} 家媒体',
+        'rt.step.market_facts': '评审摘录', 'rt.step.market_review': '发布前评审', 'mi.reviewCount': '已评审 {n} 项', 'mi.gate': '发布前评审', 'mi.previous': '此前判断', 'mi.update': '本轮对照', 'mi.rival': '其他可能的解释', 'mi.gap': '尚缺的证据', 'mi.alternatives': '替代路线', 'mi.current': '当前阶段', 'mi.next': '下一阶段', 'mi.trigger': '进入下一阶段的信号', 'mi.invalidation': '失效条件', 'mi.priority': '优先跟踪', 'mi.targets': '受影响公司',
         'mi.title': '股票影响研判', 'mi.audit': '后续验证', 'mi.auditWait': '将在研判发布 6 小时后开始追踪，持续 7 天。', 'mi.coverage': '已纳入覆盖、待补研判', 'mi.whySelected': '入选理由', 'mi.reason.policy': '政策、贸易或利率变化', 'mi.reason.financials': '财报或公司指引变化', 'mi.reason.business': '订单、投资、并购或产供变化', 'mi.reason.governance': '治理变化或监管问询', 'mi.reason.pricing': '价格、供需或产能变化', 'mi.reason.front': '本版头版', 'mi.reason.news': '高重要度新增或进展', 'mi.delivered': '手机推送已提交', 'mi.pending': '等待手机推送', 'mi.read': '本轮阅读 {n} 篇', 'mi.run': '生成研判', 'mi.review': '发起后续复核', 'mi.feedback': '希望重点核对什么（选填）', 'mi.analyzing': '正在分析本轮新闻…', 'mi.progress': '已完成首轮分析 {n}/{total} 篇', 'mi.timeout': '模型超时，仍可重新生成。', 'mi.partial': '有批次未完成，已保留通过校验的结论。', 'mi.reviewing': '正在核对证据和反证…', 'mi.failed': '研判未完成，可以重试。', 'mi.firstReviewFailed': '首次审查未完成，可以重新审查。', 'mi.reviewFailed': '本次复核未完成，可以查看此前的验证记录。', 'mi.empty': '本轮没有证据充分的个股研判。', 'mi.reviewed': '审查时间 {t} · 本轮材料 {n} 篇 · 未保留草稿 {r} 条', 'mi.business': '受影响业务', 'mi.mechanism': '传导与兑现', 'mi.countercase': '最强反解释', 'mi.watch': '验证信号', 'mi.links': '关联 A 股', 'mi.changes': '本次审查修订', 'mi.refs': '依据', 'mi.unverified': '待核实', 'mi.identity': '公司及代码待核实', 'mi.reported': '报道支持', 'mi.note': '业务影响推演。关联和方向会随证据变化。', 'mi.signals': '业务影响方向', 'mi.horizon': '兑现时段', 'mi.expectations': '预期差',
         'rd.keysH': '本版重点', 'rd.key': '重点', 'rd.fold': '收起', 'rd.unfold': '展开 {n} 条', 'df.vs': '比上一版（{t}）：', 'df.new': '新增 {n}', 'df.dev': '有进展 {n}', 'df.same': '沿用 {n}', 'df.gone': '撤下 {n}', 'df.only': '新增与进展', 'df.all': '全部报道', 'df.noChanges': '本版暂无新增或进展，以下为沿用报道。', 'df.tagNew': '本版新增', 'df.tagSame': '沿用', 'rd.firstReport': '最早报道 {t}', 'rd.latestReport': '最新报道 {t}', 'rd.firstSeen': '首次抓取 {t}', 'ed.newer': '有新版面（{t}）', 'ed.newerGo': '换上', 'rd.sinceH': '自你上次查看（{t}）', 'rd.sinceNew': '{n} 件新事', 'rd.sinceDev': '{n} 件有进展',
         'rd.about': '关于本期', 'rd.byModel': '由 {m} 阅读并编写', 'rd.byRules': '由程序按规则编排（节省 token 模式）', 'rd.read': '读入近 {h} 小时最重要的 {n} 条报道。', 'rd.checked': '模型写下的 {n} 句含数字或专名的话，{p} 句已与原文逐一核对。',
@@ -278,6 +279,7 @@ window.__ModuleLoader__.load({
         'st.updated': 'updated {t}', 'st.failed': '{n} sources failed', 'st.gaps': '{n} gaps', 'st.stale': 'not updated for over a day',
         'rd.outlets': '{w} and {n} outlets', 'rd.developing': 'Developing', 'rd.more': 'More: views, impact and sources', 'rd.less': 'Less', 'rd.reportHint': 'Pick the wrong sentence: it is removed now and avoided in the next rewrite.',
         'rd.asof': 'as of {t}', 'rd.pack': 'Scope', 'rd.allPacks': 'Everything', 'rd.dek': 'Last {h} hours · {n} stories · {o} outlets',
+        'rt.step.market_facts': 'Review evidence', 'rt.step.market_review': 'Publication review', 'mi.reviewCount': '{n} claims reviewed', 'mi.gate': 'Publication review', 'mi.previous': 'Previous assessments', 'mi.update': 'New evidence', 'mi.rival': 'Competing explanation', 'mi.gap': 'Evidence gaps', 'mi.alternatives': 'Substitution routes', 'mi.current': 'Current stage', 'mi.next': 'Next stage', 'mi.trigger': 'Transition signal', 'mi.invalidation': 'Invalidation', 'mi.priority': 'Priority watch', 'mi.targets': 'Affected companies',
         'mi.title': 'Stock impact', 'mi.audit': 'Follow-up verification', 'mi.auditWait': 'Follow-up starts six hours after publication and continues for seven days.', 'mi.coverage': 'Covered stories awaiting a finding', 'mi.whySelected': 'Selection criteria', 'mi.reason.policy': 'Policy, trade or interest rates', 'mi.reason.financials': 'Earnings or guidance', 'mi.reason.business': 'Orders, investment, M&A or production', 'mi.reason.governance': 'Governance or regulatory scrutiny', 'mi.reason.pricing': 'Pricing, supply or capacity', 'mi.reason.front': 'Front-page story', 'mi.reason.news': 'Major new story or development', 'mi.delivered': 'Sent to mobile delivery', 'mi.pending': 'Waiting for mobile delivery', 'mi.read': '{n} reports screened', 'mi.run': 'Generate analysis', 'mi.review': 'Run follow-up review', 'mi.feedback': 'What should the review check? (optional)', 'mi.analyzing': 'Analyzing news from this round…', 'mi.progress': '{n}/{total} reports analyzed in the first pass', 'mi.timeout': 'The model timed out. You can retry.', 'mi.partial': 'Some batches did not finish. Validated findings are shown.', 'mi.reviewing': 'Checking evidence and counterarguments…', 'mi.failed': 'Analysis did not finish. You can retry.', 'mi.firstReviewFailed': 'The first review did not finish. You can retry it.', 'mi.reviewFailed': 'The review did not finish. Previous verification entries remain available.', 'mi.empty': 'No individual stock findings had sufficient evidence this round.', 'mi.reviewed': 'Reviewed {t} · {n} reports screened · {r} drafts omitted', 'mi.business': 'Business exposure', 'mi.mechanism': 'Mechanism and timing', 'mi.countercase': 'Strongest alternative', 'mi.watch': 'What to verify', 'mi.links': 'Related A-shares', 'mi.changes': 'Review revisions', 'mi.refs': 'Evidence', 'mi.unverified': 'Unverified', 'mi.identity': 'Company and ticker unverified', 'mi.reported': 'Supported by reporting', 'mi.note': 'Business impact hypotheses. Links and direction may change with the evidence.', 'mi.signals': 'Business impact direction', 'mi.horizon': 'Time horizon', 'mi.expectations': 'Change versus expectations',
         'rd.keysH': 'Key stories', 'rd.key': 'Key', 'rd.fold': 'Collapse', 'rd.unfold': 'Show {n}', 'df.vs': 'Since the last edition ({t}):', 'df.new': '{n} new', 'df.dev': '{n} developing', 'df.same': '{n} unchanged', 'df.gone': '{n} dropped', 'df.only': 'New and developing', 'df.all': 'All stories', 'df.noChanges': 'No new or developing stories in this edition. Earlier coverage is shown below.', 'df.tagNew': 'New to this edition', 'df.tagSame': 'Carried over', 'rd.firstReport': 'First reported {t}', 'rd.latestReport': 'Latest report {t}', 'rd.firstSeen': 'First fetched {t}', 'ed.newer': 'A newer edition is ready ({t})', 'ed.newerGo': 'Show it', 'rd.sinceH': 'Since you last looked ({t})', 'rd.sinceNew': '{n} new', 'rd.sinceDev': '{n} developing',
         'rd.about': 'About this edition', 'rd.byModel': 'Read and written by {m}', 'rd.byRules': 'Laid out by rules (save-tokens mode)', 'rd.read': 'Read the {n} most important reports of the last {h} hours. ', 'rd.checked': '{p} of {n} model sentences with numbers or names were checked against the sources.',
@@ -1028,12 +1030,35 @@ window.__ModuleLoader__.load({
       if (!r && !m.running && !props.canRun && !m.phase) return null
       return h('div', { className: 'nw-market-impact' }, h('section', { className: 'nw-sec' },
         h('h2', { className: 'nw-sec-h' }, t('mi.title'),
-          props.canRun && (!r || m.phase === 'failed' || m.phase === 'partial' || (m.incomplete || []).length) ? h('button', { className: 'nw-mini', disabled: m.running, onClick: function () { props.onRun(m.phase === 'partial' && m.incomplete?.length ? 'resume' : 'generate') } }, t(m.phase === 'failed' || (m.incomplete || []).length ? 'sr.resume' : 'mi.run')) : null),
+          props.canRun && (!r || r.chainVersion !== 3 || m.phase === 'failed' || m.phase === 'partial' || (m.incomplete || []).length) ? h('button', { className: 'nw-mini', disabled: m.running, onClick: function () { props.onRun(m.phase === 'partial' && m.incomplete?.length ? 'resume' : 'generate') } }, t(m.phase === 'failed' || (m.incomplete || []).length ? 'sr.resume' : 'mi.run')) : null),
         m.running ? h('p', { className: 'nw-muted nw-xs', role: 'status' }, m.count > 0 && m.scanned != null ? t('mi.progress', { n: m.scanned, total: m.count }) : t('mi.analyzing')) : null,
         !m.running && (m.phase === 'failed' || m.phase === 'partial' || m.phase === 'analyzing') ? h('p', { className: 'nw-muted nw-xs', role: 'status' }, t(m.error === 'timeout' ? 'mi.timeout' : 'mi.failed')) : null,
         !m.running && m.phase === 'partial' ? h('p', { className: 'nw-muted nw-xs', role: 'status' }, t('mi.partial')) : null,
         r ? [
           h('p', { key: 'read', className: 'nw-muted nw-xs' }, t('mi.read', { n: m.scanned == null ? m.count : m.scanned }), m.delivery ? ' · ' + t(m.delivery === 'pending' ? 'mi.pending' : 'mi.delivered') : null),
+          r.review && r.review.evaluated ? h('details', { key: 'publication-review', className: 'nw-mi-card' },
+            h('summary', null, t('mi.gate') + ' · ' + t('mi.reviewCount', { n: r.review.evaluated })),
+            (r.review.supplements || []).map(function (c, i) { return h('p', { key: 'supp-' + i }, c.label + ' · ' + c.initial.query + ' · ' + c.initial.action + ' → ' + c.action, citations(c.refs)) }),
+            h('ul', null, r.review.changes.map(function (c, i) { return h('li', { key: i }, h('strong', null, c.label + ' · ' + c.action), h('p', null, c.reason), citations(c.refs)) }))) : null,
+          (r.events || []).map(function (e) {
+            return h('details', { key: 'chain-' + (e.thread || e.title), className: 'nw-mi-card', open: true },
+              h('summary', null, h('strong', null, e.title)),
+              h('ol', null, e.chain.map(function (step, i) {
+                return h('li', { key: i }, h('b', null, step.kind + ' · '), step.text, step.quote && step.quote !== step.text ? h('blockquote', null, step.quote) : null, h('div', { className: 'nw-mi-sources' }, citations(step.refs)))
+              })),
+              h('dl', null, ['alternatives', 'current', 'next', 'trigger', 'invalidation', 'rival', 'gap'].filter(function (k) { return e[k] }).map(function (k) {
+                return [h('dt', { key: k }, t('mi.' + k)), h('dd', { key: k + '-text' }, e[k])]
+              })),
+              e.previous && e.previous.length ? h('details', null, h('summary', null, t('mi.previous')), h('ul', null, e.previous.map(function (p) {
+                return h('li', { key: p.at + p.title }, when(p.at) + ' · ' + p.title, h('p', null, [p.current, p.next].filter(Boolean).join(' → ')), p.trigger ? h('p', null, t('mi.trigger') + ' · ' + p.trigger) : null)
+              }))) : null,
+              e.update ? h('p', null, h('b', null, t('mi.update') + ' · '), e.update.text, citations(e.update.refs)) : null,
+              e.targets.length ? h('div', null, h('b', null, t('mi.targets')), h('ul', null, e.targets.map(function (c) {
+                return h('li', { key: c.company + c.ticker }, h('strong', null, c.company + (c.identified ? ' · ' + c.ticker : '') + ' · ' + c.direction),
+                  h('p', null, c.finding), c.priorityWhy ? h('div', null, h('b', null, t('mi.priority')), ' · ' + c.priorityWhy, h('blockquote', null, c.exposureQuote)) : null,
+                  h('div', { className: 'nw-mi-sources' }, citations(c.refs)))
+              }))) : null)
+          }),
           !r.items.length ? h('p', { key: 'empty' }, t('mi.empty')) : null,
           r.items.map(function (x) {
             return h('details', { key: x.market + x.ticker, className: 'nw-mi-card' },
@@ -3001,8 +3026,17 @@ window.__ModuleLoader__.load({
             })) : null,
             h('p', { key: 'note', className: 'nw-muted nw-xs' }, t('sr.rangeNote')),
           ] : h('p', { className: 'nw-muted' }, t('sr.rangeMissing'))),
-        (d.catalysts || []).length ? h('details', { className: 'nw-mi-card' }, h('summary', null, t('sr.catalysts')),
-          h('ul', null, d.catalysts.map(function (n, i) { return h('li', { key: i }, h('strong', null, n.company), n.way ? ' · ' + n.way : null, h('p', null, n.finding), n.watch ? h('p', { className: 'nw-muted nw-xs' }, n.watch) : null) }))) : null,
+        (d.catalysts || []).length ? h('details', { className: 'nw-mi-card', open: true }, h('summary', null, t('sr.catalysts')),
+          h('ul', null, d.catalysts.map(function (n, i) {
+            return h('li', { key: i }, h('strong', null, n.company), n.way ? ' · ' + n.way : null,
+              n.at ? h('small', { className: 'nw-muted' }, ' · ' + when(n.at)) : null, h('p', null, n.finding),
+              n.countercase ? h('p', null, t('mi.countercase') + ' · ' + n.countercase) : null,
+              n.watch ? h('p', null, t('mi.watch') + ' · ' + n.watch) : null,
+              evidence(n.sources || []),
+              n.audit ? h('div', null, h('strong', null, t('mi.audit') + ' · ' + n.company + ' · ' + n.audit.verdict),
+                n.audit.at ? h('small', null, ' · ' + when(n.audit.at)) : null,
+                n.audit.note ? h('p', null, n.audit.note) : null, n.audit.sources && n.audit.sources.length ? evidence(n.audit.sources.filter(function (s) { return /^https?:\/\//i.test(s.url) })) : null) : null)
+          }))) : null,
         h('div', { className: 'nw-sr-columns' },
           h('details', { className: 'nw-mi-card', open: true }, h('summary', null, t('sr.announcements')),
             d.announcements.ok ? evidence(d.announcements.data) : h('p', { className: 'nw-muted' }, t('sr.unavailable'))),

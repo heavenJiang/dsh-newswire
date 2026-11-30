@@ -74,10 +74,10 @@ test("深度分析：要求往下推、讲产业链与中国、点名公司产�
   const { db } = tmpDb();
   const mats = analysisMaterials(db, "st1", null);
   const p = analysisPrompt({ title: "t" }, mats);
-  assert.match(p, /往下推两三层/);
+  assert.match(p, /延伸到第6至10步/);
   assert.match(p, /对中国的影响/);
   assert.match(p, /不要因为话题敏感/);
-  assert.match(p, /不限于材料里出现的公司/);
+  assert.match(p, /材料外的候选公司/);
   const { m } = fake({
     summary: "海湾供应风险抬升，国内炼化和航运被迫调整采购。",
     deep: [{ title: "采购转向", text: "中东原油风险溢价上升，国内炼厂会增加俄油和巴西油的采购比例。" }, { title: "编数字", text: "进口成本上升40%" }],

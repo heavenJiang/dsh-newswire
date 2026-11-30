@@ -402,7 +402,7 @@ function stockNews(db, symbol, name, announcements) {
     .map((r) => ({ id: r.id, title: r.display, url: r.url, at: r.at, source: r.source }));
 }
 
-function stockCatalysts(db, code) {
+export function stockCatalysts(db, code) {
   if (!db) return [];
   const rows = db.prepare("SELECT value FROM kv WHERE key GLOB 'market-impact:*' ORDER BY updated_at DESC LIMIT 18").all();
   const found = [];
@@ -411,8 +411,14 @@ function stockCatalysts(db, code) {
     for (const item of report.report?.items || []) {
       const direct = item.market === "A股" && item.ticker === code && item.identified;
       const link = item.market === "美股" && item.links?.find((x) => x.ticker === code && x.supported);
-      if (direct || link) found.push({ company: item.company, finding: link?.why || item.finding || item.mechanism,
-        watch: item.watch, at: report.issued || null, way: link?.relation || null });
+      if (!direct && !link) continue;
+      const refs = new Set((link || item).refs || []);
+      const sources = (report.materials || []).filter((m) => refs.has(m.ref) && /^https?:\/\//i.test(m.url))
+        .map(({ title, url, source, at }) => ({ title, url, source, at }));
+      const audit = report.audit?.results?.find((r) => r.ticker === item.ticker && r.company === item.company);
+      found.push({ company: item.company, finding: link?.why || item.finding || item.mechanism,
+        watch: item.watch, countercase: item.countercase, at: report.issued || null, way: link?.relation || null,
+        sources, audit: audit ? { ...audit, at: report.audit.at } : null });
     }
     if (found.length >= 6) break;
   }

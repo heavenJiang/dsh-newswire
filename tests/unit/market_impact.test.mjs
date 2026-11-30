@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { apply } from "../../index.js";
 import { openDb } from "../../engine/store/schema.mjs";
-import { auditMarketImpact, draftMarketImpact, marketChanges, marketMaterials, marketPushMessage, marketReviewMaterials, publicMarketImpact, publishMarketImpact, readMarketImpact, writeMarketImpact } from "../../host/market_impact.mjs";
+import { auditMarketImpact, draftMarketImpact, chainBackground, priorChainEvents, researchChains, marketFollowup, marketChanges, marketMaterials, marketPushMessage, marketReviewMaterials, publicMarketImpact, publishMarketImpact, readMarketImpact, writeMarketImpact } from "../../host/market_impact.mjs";
 
 const article = (ref, title, text = "") => ({ ref, title, text, source: "测试来源", url: "https://example.test/" + ref });
 const finding = {
@@ -48,7 +48,7 @@ test("整轮分批取材，汇总跨批依据，独立审查过滤无出处的�
   assert.ok(!("text" in state.sources[0]) && !("draft" in state));
   assert.match(marketPushMessage(report, "12:00"), /示例云 TEST/);
   const reviewer = modelFor({ items: [{ id: 1, verdict: "需修正", note: "项目重新安排并网", refs: [1] }] });
-  const result = await auditMarketImpact(reviewer, report.items, [article(1, "项目重新安排并网")], 5000, "复核供货身份", supporting);
+  const result = await auditMarketImpact(reviewer, report.items, [{ ...article(1, "示例云项目重新安排并网"), subjects: ["美股:TEST"] }], 5000, "复核供货身份", supporting);
   assert.match(reviewer.prompts[0], /复核供货身份/);
   assert.equal(result[0].verdict, "需修正");
   assert.equal(report.items[0].direction, "双向");
@@ -111,7 +111,8 @@ test("看板接口提供已审核的研判，重审失败保留已发布结论",
   db.close();
 
   const candidate = { ...finding, refs: [1], links: [] };
-  const answers = [{ items: [candidate] }, { invalid: true }];
+  const answers = [{ items: [candidate] }, { items: [{ ref: 1, quote: "示例云 TEST 上调采购" }] },
+    { items: [{ id: 1, action: "保留", coreSupported: true, refs: [1], reason: "披露支持采购变化" }] }, { invalid: true }];
   const pushes = [];
   const prompts = [];
   const routes = new Map();
@@ -159,7 +160,7 @@ test("看板接口提供已审核的研判，重审失败保留已发布结论",
   const first = await waitForReport();
   assert.equal(first.report.items[0].ticker, "TEST");
   assert.equal(first.sources.length, 1);
-  assert.equal(prompts.length, 1, "初稿推出时不等待模型审查");
+  assert.equal(prompts.length, 3, "初稿通过独立评审才发布");
   assert.match(pushes[0], /股票影响研判/);
   const retry = await call("/api/newswire/market-impact", { edition_id: 1, action: "audit", feedback: "核对并网日期" });
   assert.equal(retry.status, 202);
@@ -168,7 +169,7 @@ test("看板接口提供已审核的研判，重审失败保留已发布结论",
   assert.equal(after.reviewError, true);
   assert.equal(after.audit, null);
   assert.deepEqual(after.report, first.report);
-  assert.match(prompts[1], /核对并网日期/);
+  assert.match(prompts[3], /核对并网日期/);
   assert.equal(pushes.length, 1);
   for (const [action, phase] of [["fetch", "failed"], ["retry_sources", "checked"]]) {
     assert.equal((await call("/api/newswire/market-impact", { action })).status, 202);
@@ -183,7 +184,7 @@ test("看板接口提供已审核的研判，重审失败保留已发布结论",
     if (action === "retry_sources") assert.equal(job.count, 0);
   }
   assert.deepEqual(fetches, [null, "offline"]);
-  assert.equal(prompts.length, 2);
+  assert.equal(prompts.length, 4);
   assert.equal(pushes.length, 1);
 });
 
@@ -227,4 +228,94 @@ test("跨轮比较按来源识别新增依据，编号变化和公司缺席不�
   report.items[0].direction = "利空";
   assert.equal(marketChanges(report, materials, old)[0].kind, "direction");
   assert.deepEqual(marketChanges({ items: [] }, [], old), []);
+});
+
+test("同轮复核中串用其他公司证据的结论回到待验证", async () => {
+  const db = openDb(":memory:");
+  const insert = db.prepare("INSERT INTO articles (id,title,url,first_seen_at,published_at) VALUES (?,?,?,'2026-11-24 09:00:00','2026-11-24 09:00:00')");
+  insert.run("a", "示例云项目并网", "https://example.test/a");
+  insert.run("b", "另一公司项目延期", "https://example.test/b");
+  const items = [finding, { ...finding, ticker: "NEXT", company: "另一公司" }];
+  const followup = marketFollowup(db, items, "2026-11-23");
+  db.close();
+  const refs = followup.map((m) => m.ref);
+  const model = modelFor({ items: [
+    { id: 1, verdict: "被反驳", note: "项目延期", refs },
+    { id: 2, verdict: "有支持", note: "项目延期", refs: [followup.find((m) => m.title.includes("另一公司")).ref] },
+  ] });
+  const [first, second] = await auditMarketImpact(model, items, followup, 5000);
+  assert.deepEqual([first.verdict, first.note, first.sources], ["待验证", "", []]);
+  assert.equal(second.verdict, "有支持");
+  assert.equal(second.sources[0].url, "https://example.test/b");
+});
+
+for (const [headline, term, product] of [
+  ["英伟达芯片禁售及第三方算力限制", "昇腾", "集群互联设备"],
+  ["ASML 光刻设备出口管制", "光刻设备", "光源模块"],
+]) {
+  test(headline + "能够从事件进入替代、受益与承压公司及转段验证", async () => {
+    const db = openDb(":memory:");
+    const quote = "示例设备已交付" + product;
+    const insert = db.prepare("INSERT INTO articles (id,title,summary,url,first_seen_at,published_at) VALUES (?,?,?,?,?,?)");
+    insert.run("supplier", term + "供应进展", "示例设备 600123 " + quote, "https://fixture/s", "2026-11-01", "2026-11-01");
+    insert.run("buyer", term + "用户", "示例客户 600124，产线改造推迟", "https://fixture/b", "2026-11-02", "2026-11-02");
+    insert.run("future", term + "后续结果", "", "https://fixture/future", "2026-11-26", "2026-11-26");
+    const news = [article(1, headline)];
+    const model = { complete: async (prompt) => {
+      assert.ok(!prompt.includes("后续结果"));
+      const mats = JSON.parse(prompt.split("\n材料：").at(-1));
+      const own = mats.find((m) => m.text.includes(quote)).ref;
+      const buyer = mats.find((m) => m.text.includes("产线改造推迟")).ref;
+      const supplier = { ...finding, company: "示例设备", ticker: "600123", market: "A股", business: product, direction: "利好",
+        priorityWhy: "同环节中已进入交付阶段", exposureQuote: quote, refs: [own] };
+      return JSON.stringify({ items: [supplier, { ...supplier, company: "示例客户", ticker: "600124", direction: "利空", mechanism: "改造推迟压制交付", refs: [buyer] }],
+        chain: [{ kind: "已披露", text: headline, refs: [1], quote: headline },
+          { kind: "条件推演", text: "替代订单可能向已交付的供应商集中", refs: [own] }],
+        alternatives: "比较整机替换与现有产线改造", current: "交付验证", next: "扩大采购", trigger: "新增客户验收", invalidation: "取消试用" });
+    } };
+    const res = await researchChains(model, news, new Map(), (terms) => chainBackground(db, terms, "2026-11-25"), 1000, () => {});
+    db.close();
+    assert.equal(res.background.length, 2);
+    const [event] = res.events;
+    assert.deepEqual(event.chain.map((s) => s.kind), ["已披露", "条件推演"]);
+    assert.deepEqual(event.targets.map((s) => s.direction), ["利好", "利空"]);
+    assert.equal(event.targets[0].exposureQuote, quote);
+    assert.equal(event.targets[1].priorityWhy, "");
+    const report = { ...publishMarketImpact(res.candidates, news.concat(res.background)), events: res.events };
+    assert.match(marketPushMessage(report, "12:00"), /优先跟踪：示例设备/);
+    assert.equal(publicMarketImpact({ report, materials: news.concat(res.background) }).sources.length, 3);
+  });
+}
+
+test("物流事件按稳定条线对照；同名异事、跨包、未来结论和旧闻不能充当新证据", async () => {
+  const db = openDb(":memory:");
+  const ed = { pack: "all", id: 4, created_at: "2026-11-26 09:00:00", content: {} };
+  function archive(pack, id, at, thread) {
+    const event = { thread, title: "运价变化", current: "等待合同", next: "合同重签", trigger: "生效公告" };
+    writeMarketImpact(db, { ...ed, pack, id }, { issued: at, report: { events: [event] } });
+  }
+  archive("all", 1, "2026-11-22 09:00:00", "story:port");
+  archive("all", 2, "2026-11-23 09:00:00", "story:air");
+  archive("other", 3, "2026-11-24 09:00:00", "story:port");
+  archive("all", 4, "2026-11-25 09:00:00", "story:port");
+  archive("all", 5, "2026-11-27 09:00:00", "story:port");
+  const history = priorChainEvents(db, ed, ["story:port", "story:air"]);
+  db.close();
+  assert.deepEqual(history.get("story:port").map((p) => p.at), ["2026-11-22 09:00:00"]);
+  const mats = [
+    { ...article(1, "运价变化", "生效公告"), at: "2026-11-25", thread: "story:port" },
+    { ...article(2, "运价变化", "生效公告"), at: "2026-11-20", thread: "story:air" },
+  ];
+  const reply = (ref) => ({ items: [], chain: [{ kind: "已披露", text: "运费必然上涨", quote: "生效公告", refs: [ref] }],
+    gap: "缺少合同期限", rival: "需求回落", update: { text: "运价调整", refs: [ref] } });
+  const model = modelFor(reply(1), reply(2));
+  const { events } = await researchChains(model, mats, new Map(), () => [], 5000, assert.fail, history);
+  assert.equal(events.length, 2);
+  assert.equal(events[0].chain[0].kind, "条件推演");
+  assert.equal(events[0].previous.length, 1);
+  assert.equal(events[0].update.text, "运价调整");
+  assert.equal(events[1].update, null);
+  assert.equal(events[1].gap, "缺少合同期限");
+  assert.match(model.prompts[0], /此前判断/);
+  assert.doesNotMatch(model.prompts[0], /华为|光刻/);
 });

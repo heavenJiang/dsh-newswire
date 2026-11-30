@@ -202,20 +202,24 @@ cases.push(
         horizons: [{ horizon: 5, samples: 18, sparse: true, scenarios: [{ name: "base", change: [-2, 3], price: [98, 103] }] }] },
       announcements: { ok: true, data: [{ id: "n", url: "https://static.cninfo.com.cn/a.pdf", title: "公司公告" }] },
       community: { data: { sample: 42, authors: 24, bullish: 3, bearish: 5, unclassified: 16, url: "https://guba.eastmoney.com/list,600519.html" } },
+      catalysts: [{ company: "示例公司", finding: "设备交付延后", watch: "核对交付日期", sources: [{ title: "原文", url: "https://example.test/catalyst" }],
+        audit: { verdict: "需修正", note: "更新交付时间", sources: [] } }],
       news: [], history: [],
     } });
     const j = JSON.stringify(node);
-    for (const val of [T.t("sr.community"), T.t("sr.validation"), T.t("sr.announcements"), "-2.00% ~ +3.00%", "https://static.cninfo.com.cn/a.pdf"]) if (!j.includes(val)) throw new Error("个股卡片缺 " + val);
+    for (const val of [T.t("sr.community"), T.t("sr.validation"), T.t("sr.announcements"), "更新交付时间", "https://example.test/catalyst", "-2.00% ~ +3.00%", "https://static.cninfo.com.cn/a.pdf"]) if (!j.includes(val)) throw new Error("个股卡片缺 " + val);
     return node;
   }],
   ["MarketImpact(reviewed)", () => {
     const node = T.MarketImpact({ canRun: true, market: {
       phase: "ready", count: 20, reviewed: "2026-11-08T10:00:00Z", canReview: true, reviewError: true, audit: { at: "2026-11-08T10:00:00Z", results: [{ company: "示例公司", ticker: "TEST", verdict: "需修正", note: "修正兑现时点", sources: [] }] },
       sources: [{ ref: 1, source: "原始报道", title: "采购披露", url: "https://example.test/report" }],
-      report: { rejected: 1, changes: ["修正兑现时点"], items: [{ market: "美股", ticker: "TEST", company: "示例公司", finding: "约束在并网", business: "机房", mechanism: "项目延后", countercase: "委托代建", watch: "核对验收", direction: "双向", refs: [1], links: [{ ticker: "600123", company: "示例电气", relation: "竞争替代", why: "待查采购", supported: false, refs: [1] }] }] },
+      report: { review: { evaluated: 2, changes: [{ label: "示例设备", action: "撤销优先级", reason: "缺少同行交付对照", refs: [1] }] }, events: [{ title: "设备出口限制", previous: [{ at: "2026-11-07", title: "此前仍在试用", trigger: "订单落地" }], update: { text: "已取得订单", refs: [1] }, rival: "旧单提前", gap: "缺少交付记录", chain: [{ kind: "条件推演", text: "替代验证前移", refs: [1] }], current: "客户试用", next: "量产验收", trigger: "复购订单",
+        targets: [{ company: "示例设备", ticker: "600123", direction: "利好", identified: true, finding: "设备需求前移", priorityWhy: "已有交付记录", exposureQuote: "示例设备交付检测模块", refs: [1] }] }],
+        rejected: 1, changes: ["修正兑现时点"], items: [{ market: "美股", ticker: "TEST", company: "示例公司", finding: "约束在并网", business: "机房", mechanism: "项目延后", countercase: "委托代建", watch: "核对验收", direction: "双向", refs: [1], links: [{ ticker: "600123", company: "示例电气", relation: "竞争替代", why: "待查采购", supported: false, refs: [1] }] }] },
     } });
     const rendered = JSON.stringify(node);
-    for (const k of [T.t("mi.review"), T.t("mi.reviewFailed"), T.t("mi.countercase"), T.t("mi.unverified"), T.t("mi.audit"), "https://example.test/report", "修正兑现时点"]) if (!rendered.includes(k)) throw new Error("研判卡缺 " + k);
+    for (const k of ["缺少同行交付对照", T.t("mi.gate"), T.t("mi.review"), T.t("mi.reviewFailed"), T.t("mi.countercase"), T.t("mi.unverified"), T.t("mi.audit"), "此前仍在试用", "已取得订单", "旧单提前", "缺少交付记录", "客户试用", "量产验收", "复购订单", "已有交付记录", "替代验证前移", "https://example.test/report", "修正兑现时点"]) if (!rendered.includes(k)) throw new Error("研判卡缺 " + k);
     return node;
   }],
   ["EditionView(fellback)", () => { const st = Object.assign({}, EDITION_STATE, { ed: Object.assign({}, EDITION_STATE.ed, { mode: "rules", error: "budget_exceeded" }) }); const n = withStates([st], () => T.EditionView({ pack: "all", stamp: 1, names: {}, onOpen: () => {} })); if (!JSON.stringify(n).includes("budget_exceeded")) throw new Error("没提示退回"); return n; }],

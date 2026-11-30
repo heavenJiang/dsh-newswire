@@ -10,7 +10,7 @@
  */
 
 export const PROMPT_VERSION = 1;
-const SYSTEM = "你是严谨的新闻编辑。只根据给出的材料作答，不编造材料里没有的事实、数字或引语；材料不足时宁可写得保守。只输出要求的 JSON。";
+export const NEWS_EDITOR_SYSTEM = "你是严谨的新闻编辑。只根据给出的材料作答，不编造材料里没有的事实、数字或引语；材料不足时宁可写得保守。只输出要求的 JSON。";
 
 // ------------------------------------------------------------------ 解析
 /** 去掉推理标签与代码围栏，取第一个完整 JSON 对象。失败返回 null。 */
@@ -99,7 +99,7 @@ export function createModel(o) {
       try {
         for await (const chunk of llm.stream({
           provider: sel.provider, model: sel.model, ...(sel.reasoningEffort ? { reasoningEffort: sel.reasoningEffort } : {}),
-          system: SYSTEM,
+          system: NEWS_EDITOR_SYSTEM,
           messages: [{ role: "user", content: [{ type: "text", text: user }] }],
           ...(sel.provider === "openai-codex" ? {} : { temperature: 0.2 }),
           maxTokens: (opt && opt.maxTokens) || 1200, signal: ctl.signal,

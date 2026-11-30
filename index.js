@@ -14,7 +14,8 @@ import { DEPTHS, depthOf, depthParams, makeGate, recordCall } from "./host/runti
 import { detailMaterials, latestDetail, saveDetail, writeDetail } from "./host/detail.mjs";
 import { createHithinkMarket } from "./host/hithink_market.mjs";
 import { createStockResearch } from "./host/stock_research.mjs";
-import { auditMarketImpact, draftMarketImpact, marketChanges, marketFollowup, marketKey, marketMaterials, marketPushMessage, marketReviewMaterials, publicMarketImpact, publishMarketImpact, readMarketImpact, writeMarketImpact } from "./host/market_impact.mjs";
+import { reviewPublication } from "./host/market_review.mjs";
+import { auditMarketImpact, chainBackground, marketCoverage, marketChanges, priorChainEvents, researchChains, draftMarketImpact, marketFollowup, marketKey, marketMaterials, marketPushMessage, marketReviewMaterials, marketReportRefs, publicMarketImpact, publishMarketImpact, readMarketImpact, writeMarketImpact } from "./host/market_impact.mjs";
 import { analysisMaterials, analyzeStory, autoAnalyzeTargets, saveAnalysis, searchQuery, webMaterials } from "./host/analysis.mjs";
 import { linkAll, repairAliasLinks, repairThemeLinks, synthTargets, synthesize } from "./host/tracking.mjs";
 import { PRIORITY, createQueue } from "./host/queue.mjs";
@@ -836,22 +837,39 @@ export function apply(ctx, config) {
           const incomplete = [];
           let scanned = 0;
           patchMarket(edition, { count: materials.length });
+          const leads = new Map();
           const draft = await draftMarketImpact(model, materials, cfg.marketModelTimeoutMs, {
+            onLead: (ref, terms) => leads.set(ref, terms),
             checkpoints, onCheckpoint: () => patchMarket(edition, { checkpoints }),
             onScan: (n) => { scanned = n; patchMarket(edition, { scanned }); },
             onIncomplete: (step, count) => incomplete.push({ step, count }),
           });
-          const report = publishMarketImpact(draft, materials);
+          const history = withDb(p, (db) => priorChainEvents(db, edition, materials.map((m) => m.thread)));
+          const chains = await researchChains(model, materials, leads,
+            (terms) => withDb(p, (db) => chainBackground(db, terms, edition.created_at)), cfg.marketModelTimeoutMs,
+            (step, count) => incomplete.push({ step, count }), history);
+          draft.unshift(...chains.candidates);
+          const evidence = materials.concat(chains.background);
+          const preliminary = { ...publishMarketImpact(draft, evidence), events: chains.events };
+          const { report, newMaterials } = await reviewPublication(model, preliminary, evidence, {
+            cutoff: edition.created_at, timeoutMs: cfg.marketModelTimeoutMs,
+            lookup: (terms) => withDb(p, (db) => chainBackground(db, terms, edition.created_at)),
+          });
+          evidence.push(...newMaterials);
+          report.chainVersion = 3;
+          report.coverage = marketCoverage(report.items, evidence);
+          const used = marketReportRefs(report);
+
           const baseline = withDb(p, (db) => previousMarket(db, edition));
           report.compared = true;
-          report.changes = marketChanges(report, materials, baseline);
+          report.changes = marketChanges(report, evidence, baseline);
           const deliveryBase = prior?.delivery?.status === "sent" ? prior : baseline;
           const oldCoverage = new Set((deliveryBase?.report?.coverage || []).map((x) => x.title));
           const pushReport = { ...report, coverage: report.coverage?.filter((x) => !oldCoverage.has(x.title)) };
-          const message = marketPushMessage(pushReport, bjHhmm(edition.created_at), deliveryBase === baseline ? report.changes : marketChanges(report, materials, deliveryBase));
+          const message = marketPushMessage(pushReport, bjHhmm(edition.created_at), deliveryBase === baseline ? report.changes : marketChanges(report, evidence, deliveryBase));
           const previous = prior?.v === 2 ? prior : null;
           const delivery = message ? (previous?.delivery?.text === message ? previous.delivery : { status: "pending", text: message }) : previous?.delivery?.status === "sent" ? previous.delivery : null;
-          patchMarket(edition, { phase: incomplete.length ? "partial" : "ready", count: materials.length, scanned, incomplete, materials: [...new Map(marketReviewMaterials(draft, materials).concat(materials.filter((m) => report.coverage.some((c) => c.ref === m.ref))).map((m) => [m.ref, m])).values()],
+          patchMarket(edition, { phase: incomplete.length ? "partial" : "ready", count: materials.length, scanned, incomplete, materials: [...new Map(marketReviewMaterials(draft, evidence).concat(evidence.filter((m) => used.has(m.ref))).map((m) => [m.ref, m])).values()],
             checkpoints: incomplete.length ? checkpoints : null, draft, report, issued: nowIsoUtc(), audit: null, reviewed: null, reviewError: false, delivery });
         } catch (err) {
           patchMarket(edition, { phase: "failed", error: /timeout|timed out|request was aborted/i.test(errText(err)) ? "timeout" : "failed" });

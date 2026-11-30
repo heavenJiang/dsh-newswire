@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { renderJob } from "../../engine/channels/browse.mjs";
 import { createHithinkMarket } from "../../host/hithink_market.mjs";
 import { openDb } from "../../engine/store/schema.mjs";
-import { aShareSymbol, communitySentiment, createStockResearch, explainStockScenarios, marketSnapshot, parseAnnouncements, researchForecast, verifyForecast } from "../../host/stock_research.mjs";
+import { aShareSymbol, communitySentiment, createStockResearch, explainStockScenarios, marketSnapshot, parseAnnouncements, researchForecast, stockCatalysts, verifyForecast } from "../../host/stock_research.mjs";
 
 function series(n = 660) {
   const index = [], asset = [];
@@ -221,4 +221,18 @@ test("雪球 Browse 支持 www 站点并只返回匿名个人评论样本", asyn
   assert.equal(gathered.items[0].author, 1);
   assert.equal(gathered.items[1].author, 1);
   assert.equal("user" in gathered.items[0], false);
+});
+
+test("个股关联结论只展示对应关联的原文和原公司复核", () => {
+  const db = openDb(":memory:");
+  const item = { market: "美股", company: "示例云", ticker: "TEST", refs: [1], links: [
+    { ticker: "600123", relation: "直接供货", supported: true, why: "供应设备", refs: [2] },
+  ] };
+  const materials = [1, 2].map((ref) => ({ ref, title: "报道" + ref, url: "https://example.test/" + ref }));
+  const audit = { at: "2026-11-25", results: [{ ticker: "TEST", company: "示例云", verdict: "需修正" }] };
+  db.prepare("INSERT INTO kv (key,value) VALUES (?,?)").run("market-impact:all:test", JSON.stringify({ report: { items: [item] }, materials, audit }));
+  const [entry] = stockCatalysts(db, "600123");
+  assert.deepEqual(entry.sources.map((m) => m.url), ["https://example.test/2"]);
+  assert.equal(entry.audit.verdict, "需修正");
+  db.close();
 });
