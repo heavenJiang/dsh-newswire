@@ -2,6 +2,11 @@
 
 English | [中文](CHANGELOG.zh.md)
 
+## 1.1.55 (2026-11-30)
+
+- Trace how news affects industries and companies, compare each event with earlier assessments, and show what would confirm or overturn the next stage.
+- Independently review evidence before publication. Hold unsupported company claims and show the reasons for changes in the report.
+
 ## 1.1.54 (2026-11-24)
 
 - Omit `temperature` for all models on the `openai-codex` provider so it accepts Newswire requests.
